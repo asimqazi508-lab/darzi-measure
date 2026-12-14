@@ -1,0 +1,15 @@
+Held-out error (people never seen in training), phone photos, 3-shot median
+Measurement                       avg error  90% within  within 1cm  within 2cm
+Chest (seena)                        1.86cm      3.83cm       33.2%       61.3%
+Waist (kamar)                        1.65cm      3.45cm       38.0%       67.2%
+Hip                                  1.33cm      2.72cm       44.8%       77.2%
+Neck (gala)                          1.17cm      2.39cm       51.5%       82.9%
+Shoulder (teera)                     0.67cm      1.39cm       77.1%       97.8%
+Sleeve (aastin)                      0.93cm      1.93cm       60.8%       91.2%
+Arm round (bazu)                     1.21cm      2.50cm       50.5%       81.5%
+Wrist (kalai)                        0.44cm      0.92cm       92.7%      100.0%
+Thigh (ran)                          1.44cm      2.95cm       42.0%       73.7%
+Above knee (ghutna)                  1.13cm      2.34cm       52.3%       84.3%
+Calf                                 1.16cm      2.46cm       51.5%       82.5%
+Inseam                               0.56cm      1.15cm       84.5%       99.6%
+Trouser length (waist to floor)      1.19cm      2.46cm       50.4%       82.3%

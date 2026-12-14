@@ -1,0 +1,14 @@
+{
+  "name": "darzi-measurement-engine",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "train": "python train/train.py",
+    "test": "node tests/test.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.0"
+  },
+  "type": "commonjs"
+}

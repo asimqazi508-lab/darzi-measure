@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darzi body measurements</title>
+<style>
+:root{--brand:#0a6a76;--tint:#e6f1f3;--ink:#0b2a30;--muted:#4d6a70;--line:#cfe0e3;--bad:#d93025;--wait:#f2a900;--good:#1db954}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+header{padding:16px 20px;border-bottom:2px dashed var(--brand);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:1.3rem}header b span{color:var(--brand)}
+#status{font-size:.9rem;color:var(--muted)}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:16px}
+label.f{display:flex;flex-direction:column;font-weight:600;font-size:.95rem;min-width:140px}
+label.f input,label.f select{font:inherit;font-weight:400;margin-top:6px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+button,.up{font:inherit;font-weight:600;border-radius:999px;padding:11px 22px;cursor:pointer;border:2px solid var(--brand);background:var(--brand);color:#fff}
+button.ghost,.up{background:#fff;color:var(--brand)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,.up:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+.steps{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.steps span{padding:6px 14px;border-radius:999px;border:2px solid var(--line);color:var(--muted);font-weight:600;font-size:.9rem}
+.steps span.now{border-color:var(--brand);color:var(--brand)}
+.steps span.done{background:var(--brand);border-color:var(--brand);color:#fff}
+.stage{position:relative;background:#0b2a30;border-radius:18px;aspect-ratio:4/3;overflow:hidden;border:8px solid #33474b;transition:border-color .2s}
+.stage.red{border-color:var(--bad)}.stage.wait{border-color:var(--wait)}.stage.green{border-color:var(--good);box-shadow:0 0 0 6px rgba(29,185,84,.25)}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video,#live{transform:scaleX(-1)}
+.hint{position:absolute;left:0;right:0;bottom:0;padding:14px;text-align:center;font-size:1.4rem;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:8rem;font-weight:800;color:#fff;text-shadow:0 4px 18px #000;pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.idle{position:absolute;inset:0;display:grid;place-items:center;color:#d7e6e8;text-align:center;padding:24px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.msg{min-height:1.5em;color:var(--muted)}.msg.bad{color:var(--bad)}.msg.ok{color:var(--brand);font-weight:600}
+.shots{display:flex;gap:10px;margin:8px 0}
+.shots canvas{width:120px;height:160px;object-fit:contain;background:#0b2a30;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{background:var(--tint);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+details{margin-top:18px;color:var(--muted)}
+@media(max-width:600px){.hint{font-size:1.05rem}.count{font-size:5rem}}
+</style>
+</head>
+<body>
+<header><b>Darzi<span>.com</span></b><span id="status">Loading body model...</span></header>
+<main>
+<h1>Body measurements from your camera</h1>
+<p class="sub">Put the phone or laptop at waist height, about 2.5 m away, against a plain wall in bright light. Barefoot, fitted clothes, hair tied up. The camera takes the photos by itself.</p>
+
+<div class="row">
+<label class="f">Height (cm)<input id="h" type="number" inputmode="decimal" min="100" max="230" placeholder="e.g. 172"></label>
+<label class="f">Weight (kg)<input id="w" type="number" inputmode="decimal" min="25" max="250" placeholder="e.g. 70"></label>
+<label class="f">Gender<select id="g"><option value="male">Male</option><option value="female">Female</option></select></label>
+<button id="start" type="button" disabled>Start</button>
+</div>
+<p class="msg" id="formmsg" aria-live="polite"></p>
+
+<div class="steps" aria-label="Progress"><span id="st-front">1. Front</span><span id="st-side">2. Side</span><span id="st-res">3. Results</span></div>
+
+<div class="stage" id="stage">
+<video id="video" playsinline muted></video>
+<canvas id="live"></canvas>
+<div class="idle" id="idle">Enter your height and weight, then press Start.</div>
+<div class="count" id="count"></div>
+<div class="flash" id="flash"></div>
+<div class="hint" id="hint" aria-live="polite"></div>
+</div>
+
+<div class="btns">
+<button class="ghost" id="restart" type="button" hidden>Measure again</button>
+<button class="ghost" id="stop" type="button" hidden>Stop camera</button>
+<label class="ghost" style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="voice" checked> Voice guide</label>
+</div>
+<p class="msg" id="msg" aria-live="polite"></p>
+<div class="shots" id="shots"></div>
+<div id="out"></div>
+
+<details>
+<summary>No camera? Upload photos instead</summary>
+<div class="btns">
+<label class="up">Front photos (1-3)<input type="file" id="upFront" accept="image/*" multiple hidden></label>
+<label class="up">Side photos (1-3)<input type="file" id="upSide" accept="image/*" multiple hidden></label>
+</div>
+</details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
