@@ -42,6 +42,8 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{background:var(--tint);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:.92rem}
 details{margin-top:18px;color:var(--muted)}
+.rules{background:var(--tint);border-radius:12px;padding:12px 16px 12px 34px;margin:0 0 16px;font-size:.95rem}
+.rules li{margin:2px 0}
 @media(max-width:600px){.hint{font-size:1.05rem}.count{font-size:5rem}}
 label.f input,label.f select{min-height:48px;font-size:1rem}
 button,.up{min-height:48px;font-size:1rem}
@@ -53,6 +55,13 @@ button,.up{min-height:48px;font-size:1rem}
 <main>
 <h1>Body measurements from your camera</h1>
 <p class="sub">Put the phone or laptop at waist height, about 2.5 m away, against a plain wall in bright light. Barefoot, fitted clothes, hair tied up. The camera takes the photos by itself.</p>
+<ul class="rules">
+<li>Head to feet inside the photo, one person only</li>
+<li>Plain wall and bright light</li>
+<li>Barefoot, fitted clothes, hair tied up</li>
+<li>Front photo: feet a little apart, arms about 20 degrees away from the body</li>
+<li>Side photo: turn fully 90 degrees, arms straight down</li>
+</ul>
 
 <div class="row">
 <label class="f">Height (cm)<input id="h" type="number" inputmode="decimal" min="100" max="230" placeholder="e.g. 172"></label>
