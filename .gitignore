@@ -1,0 +1,4 @@
+node_modules/
+public/models/
+*.part
+.env

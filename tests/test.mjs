@@ -96,7 +96,7 @@ check('live: front pose in side step -> asks to turn', /sideways/.test(liveCheck
 
 // 4. full API through HTTP, on fixture bodies
 const { spawn } = await import('node:child_process');
-const srv = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: '3917' }, stdio: 'ignore' });
+const srv = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: '3917', NO_MODEL_DOWNLOAD: '1' }, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 700));
 let errs = [];
 for (let i = 0; i < 50; i++) {
