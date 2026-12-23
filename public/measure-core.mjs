@@ -50,7 +50,7 @@ function maxWidth(mask, W, H, y0, y1, cx) {
   return best;
 }
 
-function verticalExtent(mask, W, H, x0, x1) {
+export function verticalExtent(mask, W, H, x0, x1) {
   x0 = Math.max(0, Math.round(x0)); x1 = Math.min(W - 1, Math.round(x1));
   // a row counts as body if it has a pixel AND the next 3 rows toward the body do too
   // (keeps the very top of the head / tip of the toes, ignores single noise specks)

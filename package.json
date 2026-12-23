@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "train": "python train/train.py",
-    "test": "node tests/test.mjs"
+    "test": "node tests/test.mjs && node tests/nodes.test.mjs && node tests/models.test.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.2.0"
