@@ -11,6 +11,13 @@ const modulesRoot = path.resolve(__dirname, 'node_modules');
 const sessionsFile = path.resolve(__dirname, 'train', 'sessions.csv');
 const calibrationFile = path.resolve(__dirname, 'calibration.json');
 const MIN_CAL_PEOPLE = 15;
+const modelsDir = path.join(publicRoot, 'models');
+
+// Body models: downloaded once from Google into public/models, then served from this PC (fast).
+const MODEL_FILES = {
+  'pose_landmarker_lite.task': 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+  'pose_landmarker_heavy.task': 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task'
+};
 
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -106,6 +113,39 @@ function saveSession(model, b, raw) {
   } catch { return null; }
 }
 
+// download url -> file (follows redirects, writes to .part first so a broken download is never used)
+function download(url, file, hops = 0) {
+  const lib = url.startsWith('https:') ? require('node:https') : require('node:http');
+  return new Promise((resolve, reject) => {
+    lib.get(url, res => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 5) {
+        res.resume();
+        return resolve(download(new URL(res.headers.location, url).href, file, hops + 1));
+      }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
+      const part = file + '.part';
+      const out = fs.createWriteStream(part);
+      res.pipe(out);
+      out.on('finish', () => out.close(err => {
+        if (err) return reject(err);
+        try { fs.renameSync(part, file); resolve(file); } catch (e) { reject(e); }
+      }));
+      out.on('error', e => { fs.rm(part, { force: true }, () => {}); reject(e); });
+      res.on('error', e => { out.destroy(); fs.rm(part, { force: true }, () => {}); reject(e); });
+    }).on('error', reject);
+  });
+}
+async function ensureModels(files = MODEL_FILES, dir = modelsDir, log = console.log) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, url] of Object.entries(files)) {
+    const file = path.join(dir, name);
+    if (fs.existsSync(file) && fs.statSync(file).size > 100_000) continue;
+    log(`Downloading body model ${name} (one time only)...`);
+    try { await download(url, file); log(`Saved ${name} (${(fs.statSync(file).size / 1e6).toFixed(1)} MB)`); }
+    catch (e) { log(`Could not download ${name}: ${e.message}. The app will load it from the internet instead.`); }
+  }
+}
+
 function sendJson(res, status, payload) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(payload));
@@ -147,6 +187,14 @@ function handleMeasure(req, res) {
 
 const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api/measurements') return handleMeasure(req, res);
+  if (req.url === '/api/models') { // which body models are saved on this PC
+    const have = {};
+    for (const name of Object.keys(MODEL_FILES)) {
+      const f = path.join(modelsDir, name);
+      have[name] = fs.existsSync(f) && fs.statSync(f).size > 100_000;
+    }
+    return sendJson(res, 200, have);
+  }
 
   let requested;
   try { requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
@@ -158,7 +206,8 @@ const server = http.createServer((req, res) => {
   if (target !== root && !target.startsWith(root + path.sep)) return sendJson(res, 403, { error: 'Forbidden.' });
   fs.readFile(target, (err, data) => {
     if (err) return sendJson(res, 404, { error: 'Not found.' });
-    res.writeHead(200, { 'Content-Type': mime[path.extname(target)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const cache = target.startsWith(modelsDir + path.sep) ? 'public, max-age=31536000, immutable' : 'no-store';
+    res.writeHead(200, { 'Content-Type': mime[path.extname(target)] || 'application/octet-stream', 'Content-Length': data.length, 'Cache-Control': cache });
     res.end(data);
   });
 });
@@ -166,5 +215,6 @@ const server = http.createServer((req, res) => {
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
   server.listen(port, '127.0.0.1', () => console.log(`Darzi measurement engine at http://127.0.0.1:${port}`));
+  if (!process.env.NO_MODEL_DOWNLOAD) ensureModels();
 }
-module.exports = { predict, features, cameraFromRequest, loadModel, FRONT, SIDE };
+module.exports = { predict, features, cameraFromRequest, loadModel, ensureModels, download, FRONT, SIDE };

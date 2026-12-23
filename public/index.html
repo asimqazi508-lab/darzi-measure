@@ -7,6 +7,7 @@
 <style>
 :root{--brand:#0a6a76;--tint:#e6f1f3;--ink:#0b2a30;--muted:#4d6a70;--line:#cfe0e3;--bad:#d93025;--wait:#f2a900;--good:#1db954}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
 header{padding:16px 20px;border-bottom:2px dashed var(--brand);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header b{font-size:1.3rem}header b span{color:var(--brand)}
@@ -47,6 +48,13 @@ details{margin-top:18px;color:var(--muted)}
 @media(max-width:600px){.hint{font-size:1.05rem}.count{font-size:5rem}}
 label.f input,label.f select{min-height:48px;font-size:1rem}
 button,.up{min-height:48px;font-size:1rem}
+h2.h2{font-size:1.25rem;margin:22px 0 2px}
+.livepanel{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px}
+.lp-head{font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lp-head small{font-weight:400;color:var(--muted)}
+.lp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.lp{background:var(--tint);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
+.lp span{font-size:.82rem;color:var(--muted)}.lp b{font-variant-numeric:tabular-nums}
 @media(max-width:600px){main{padding:14px}.row{gap:10px}label.f{min-width:100%}#start{width:100%}}
 </style>
 </head>
@@ -82,10 +90,16 @@ button,.up{min-height:48px;font-size:1rem}
 <div class="hint" id="hint" aria-live="polite"></div>
 </div>
 
+<div class="livepanel" id="livepanel" hidden>
+<div class="lp-head">Live body nodes <small>Distances between nodes, in cm, using your height as the ruler</small></div>
+<div class="lp-grid" id="lpgrid"></div>
+</div>
+
 <div class="btns">
 <button class="ghost" id="restart" type="button" hidden>Measure again</button>
 <button class="ghost" id="stop" type="button" hidden>Stop camera</button>
 <label class="ghost" style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="voice" checked> Voice guide</label>
+<label class="ghost" style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="showcm" checked> Show distances on body</label>
 </div>
 <p class="msg" id="msg" aria-live="polite"></p>
 <div class="shots" id="shots"></div>
@@ -100,6 +114,11 @@ button,.up{min-height:48px;font-size:1rem}
 </details>
 </main>
 <script src="camera-guide.js"></script>
+<script src="camera-guide.js"></script>
+<script src="validate.js"></script>
+<script src="validate.js"></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="app.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
