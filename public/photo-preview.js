@@ -11,7 +11,7 @@
     const input = document.getElementById(id);
     if (input) input.value = '';
     render();
-    if (msgEl) { msgEl.textContent = 'Photo cleared. Choose or capture again.'; msgEl.className = 'msg'; }
+    if (msgEl) { msgEl.textContent = 'Photo removed. Please upload it again.'; msgEl.className = 'msg'; }
   };
   const render = () => {
     shotsEl.querySelectorAll('[data-preview-slot]').forEach((el) => el.remove());
@@ -32,7 +32,7 @@
       btn.type = 'button';
       btn.className = 'ghost';
       btn.textContent = 'Retake';
-      btn.addEventListener('click', () => clearSlot(inputId));
+      btn.addEventListener('click', () => { clearSlot(inputId); document.dispatchEvent(new CustomEvent('retake', { detail: label.toLowerCase() })); document.getElementById(inputId).click(); });
       card.append(img, cap, btn);
       shotsEl.appendChild(card);
     }

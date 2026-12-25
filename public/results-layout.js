@@ -1,36 +1,41 @@
 (function () {
-  const out = document.getElementById('out');
+  var out = document.getElementById('out');
   if (!out) return;
+  var opts = { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] };
+  var observer = new MutationObserver(build);
 
-  function enhanceResults() {
-    if (out.dataset.uiEnhanced === '1') return;
-    const table = out.querySelector('table');
-    if (!table) return;
-
-    const rows = Array.from(table.querySelectorAll('tr')).filter((tr) => tr.querySelectorAll('td').length >= 2);
-    if (!rows.length) return;
-
-    const grid = document.createElement('div');
-    grid.id = 'results-cards';
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px;';
-
-    rows.forEach((tr) => {
-      const cells = Array.from(tr.querySelectorAll('th, td')).map((c) => c.textContent.trim());
-      const label = cells[0];
-      const value = cells.slice(1).join(' / ');
-
-      const card = document.createElement('div');
-      card.style.cssText = 'background:#e6f1f3;border-radius:10px;padding:10px 12px;border:1px solid rgba(10,106,118,.18);';
-      card.innerHTML = `<div style="font-size:.82rem;color:#4a6b72;">${label}</div><div style="font-size:1.05rem;font-weight:600;color:#0b2a30;margin-top:2px;">${value}</div>`;
-      grid.appendChild(card);
-    });
-
-    table.style.display = 'none';
-    out.prepend(grid);
-    out.dataset.uiEnhanced = '1';
+  function el(tag, css, text) {
+    var e = document.createElement(tag);
+    e.style.cssText = css;
+    if (text) e.textContent = text;
+    return e;
   }
 
-  const observer = new MutationObserver(() => enhanceResults());
-  observer.observe(out, { childList: true, subtree: true });
-  enhanceResults();
+  function build() {
+    observer.disconnect();
+    var old = out.querySelector('#results-cards');
+    if (old) old.remove();
+    var table = out.querySelector('table');
+    if (table && table.rows.length > 1) {
+      var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px');
+      grid.id = 'results-cards';
+      var heads = Array.from(table.rows[0].cells).map(function (c) { return c.textContent.trim(); });
+      Array.from(table.rows).slice(1).forEach(function (row) {
+        var card = el('div', 'background:var(--tint);border-radius:10px;padding:10px 12px');
+        card.appendChild(el('div', 'font-size:.82rem;color:var(--muted)', row.cells[0].textContent));
+        Array.from(row.cells).forEach(function (cell, i) {
+          if (i === 0 || cell.style.display === 'none') return;
+          var isError = heads[i] === 'typical error';
+          var text = isError ? 'error ' + cell.textContent : cell.textContent + ' ' + heads[i];
+          card.appendChild(el('div', isError ? 'font-size:.8rem;color:var(--muted)' : 'font-size:1.2rem;font-weight:700', text));
+        });
+        grid.appendChild(card);
+      });
+      table.style.display = 'none';
+      out.prepend(grid);
+    }
+    observer.observe(out, opts);
+  }
+
+  build();
 })();

@@ -382,7 +382,7 @@ $('#stop').onclick = () => { stopCamera(); state = 'idle'; setLight('', ''); $('
 $('#showcm').onchange = () => { if (!stream) clearLive(); };
 
 // ---------- upload fallback ----------
-function fileCanvas(file) {
+document.addEventListener('retake', e => { views[e.detail] = []; out.innerHTML = ''; });
   return new Promise((ok, bad) => {
     const img = new Image();
     img.onload = () => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(img.src); ok(c); };
