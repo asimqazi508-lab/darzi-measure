@@ -1,0 +1,18 @@
+img, video, canvas { max-width: 100%; }
+@media (max-width: 600px) {
+  header { padding: 12px 14px; }
+  h1 { font-size: 1.4rem; }
+  .sub, .rules { font-size: .9rem; }
+  .steps span { padding: 5px 10px; font-size: .82rem; }
+  .stage { border-width: 4px; }
+  .btns > button, .btns > .up { flex: 1 1 100%; }
+  .btns > div > button { width: 100%; margin-bottom: 8px; }
+  .row label.f { width: 100%; }
+  .btns .row label.f { width: calc(50% - 5px); min-width: 0; }
+  .btns .row input, .btns .row select { width: 100%; min-width: 0; }
+  .btns > button[data-unit] { flex: 1 1 0; }
+  .shots { flex-wrap: wrap; }
+  #results-cards { grid-template-columns: 1fr 1fr !important; }
+  table { font-size: .85rem; }
+  th, td { padding: 7px 5px; }
+}
