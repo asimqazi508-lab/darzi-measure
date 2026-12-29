@@ -33,7 +33,7 @@
   function ftinToCm() {
     var ft = parseFloat(hft.value);
     var inch = parseFloat(hin.value);
-    if (isNaN(ft)) {
+    if (isNaN(ft) || inch < 0 || inch >= 12) {
       h.value = '';
     } else {
       if (isNaN(inch)) inch = 0;

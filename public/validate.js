@@ -31,7 +31,7 @@
     var hn = Number(hv);
     var wn = Number(wv);
     if (hv === '') {
-      return { box: heightBox(), text: 'Please enter your height.' };
+      return { box: heightBox(), text: 'Please enter your height. In feet mode, inches go from 0 to 11.' };
     }
     if (!(hn >= 100 && hn <= 230)) {
       return { box: heightBox(), text: 'Height should be between 100 cm and 230 cm (about 3 ft 3 in to 7 ft 6 in).' };
