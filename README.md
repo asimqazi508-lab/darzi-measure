@@ -90,3 +90,21 @@ on a drawn body with known sizes, the photo rejection rules, the 3-shot median, 
 - Barefoot, fitted clothes, hair tied up.
 - Front photo: feet a little apart, arms about 20 degrees away from the body.
 - Side photo: turned fully 90 degrees, arms straight down.
+
+
+## User interface
+
+- Height in cm or feet and inches, with clear form errors.
+- Camera guide outline, step text, loading spinners and a dark picture warning.
+- Photo upload with preview and Retake, plus tips when a photo fails.
+- Result cards with a cm / inch switch, Copy and Share with tailor.
+- Custom section to type measurements by hand.
+- Mobile layout for screens under 600px.
+- Darzi.com demo at `/darzi-demo.html` (the real site and database are not connected yet).
+
+Known limits: two people in one photo are not detected.
+
+![Home](docs/screenshots/home.png)
+![Results](docs/screenshots/results.png)
+![Mobile](docs/screenshots/mobile.png)
+![Darzi demo](docs/screenshots/darzi-demo.png)
