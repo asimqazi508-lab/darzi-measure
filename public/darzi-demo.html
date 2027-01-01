@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darzi.com demo - Camera tab</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#0b2a30}
+header{padding:14px 20px;background:#0a6a76;color:#fff;font-weight:700}
+main{max-width:1040px;margin:0 auto;padding:14px}
+iframe{width:100%;height:75vh;border:1px solid #cfe0e3;border-radius:12px}
+pre{background:#e6f1f3;padding:12px;border-radius:12px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>Darzi.com (demo) - Camera measurement</header>
+<main>
+<iframe id="app" src="/" allow="camera; clipboard-write; web-share" title="Body measurement"></iframe>
+<h2>Order measurements</h2>
+<pre id="order">Nothing received yet.</pre>
+</main>
+<script>
+window.addEventListener('message', function (e) {
+  var frame = document.getElementById('app');
+  if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
+  if (!e.data || e.data.type !== 'darzi-measurements') return;
+  document.getElementById('order').textContent = e.data.measurements.map(function (m) {
+    return m.name + ': ' + m.cm + ' cm (' + m.inches + ' in)';
+  }).join('\n');
+});
+</script>
+</body>
+</html>
